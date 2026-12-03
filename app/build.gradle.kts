@@ -16,6 +16,11 @@ android {
         versionName = "1.0"
     }
 
+    // BuildConfig.DEBUG is used to select Google test ad units in debug builds.
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
         release { isMinifyEnabled = false }
     }
