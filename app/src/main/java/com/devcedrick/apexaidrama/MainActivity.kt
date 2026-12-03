@@ -36,7 +36,18 @@ class MainActivity : AppCompatActivity() {
         const val APEX_INTERSTITIAL_TRANSITIONS = "ca-app-pub-4497851143738030/5773241745"
         const val APEX_REWARDED_COINS = "ca-app-pub-4497851143738030/5003085552"
         const val APEX_REWARDED_UNLOCK = "ca-app-pub-4497851143738030/1662606344"
+
+        // Official Google sample ad units are used in debug builds.
+        const val TEST_BANNER = "ca-app-pub-3940256099942544/9214589741"
+        const val TEST_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
+        const val TEST_REWARDED = "ca-app-pub-3940256099942544/5224354917"
     }
+
+    private val bannerUnitId get() = if (BuildConfig.DEBUG) TEST_BANNER else APEX_BANNER_HOME
+    private val swipeUnitId get() = if (BuildConfig.DEBUG) TEST_INTERSTITIAL else APEX_INTERSTITIAL_SWIPE
+    private val transitionUnitId get() = if (BuildConfig.DEBUG) TEST_INTERSTITIAL else APEX_INTERSTITIAL_TRANSITIONS
+    private val coinsUnitId get() = if (BuildConfig.DEBUG) TEST_REWARDED else APEX_REWARDED_COINS
+    private val unlockUnitId get() = if (BuildConfig.DEBUG) TEST_REWARDED else APEX_REWARDED_UNLOCK
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         bannerAdView = AdView(this).apply {
             setAdSize(AdSize.BANNER)
-            adUnitId = APEX_BANNER_HOME
+            adUnitId = bannerUnitId
             visibility = View.GONE
         }
         root.addView(bannerAdView, FrameLayout.LayoutParams(-2, -2).apply {
@@ -74,28 +85,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadInterstitialSwipe() {
-        InterstitialAd.load(this, APEX_INTERSTITIAL_SWIPE, AdRequest.Builder().build(),
+        InterstitialAd.load(this, swipeUnitId, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitialSwipeAd = ad }
                 override fun onAdFailedToLoad(err: LoadAdError) { interstitialSwipeAd = null }
             })
     }
     private fun loadInterstitialTransition() {
-        InterstitialAd.load(this, APEX_INTERSTITIAL_TRANSITIONS, AdRequest.Builder().build(),
+        InterstitialAd.load(this, transitionUnitId, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitialTransitionAd = ad }
                 override fun onAdFailedToLoad(err: LoadAdError) { interstitialTransitionAd = null }
             })
     }
     private fun loadRewardedCoins() {
-        RewardedAd.load(this, APEX_REWARDED_COINS, AdRequest.Builder().build(),
+        RewardedAd.load(this, coinsUnitId, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) { rewardedCoinsAd = ad }
                 override fun onAdFailedToLoad(err: LoadAdError) { rewardedCoinsAd = null }
             })
     }
     private fun loadRewardedUnlock() {
-        RewardedAd.load(this, APEX_REWARDED_UNLOCK, AdRequest.Builder().build(),
+        RewardedAd.load(this, unlockUnitId, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) { rewardedUnlockAd = ad }
                 override fun onAdFailedToLoad(err: LoadAdError) { rewardedUnlockAd = null }
