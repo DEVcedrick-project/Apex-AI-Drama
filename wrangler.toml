@@ -1,0 +1,8 @@
+name = "apex-ai-drama-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Bind R2 bucket for vertical AI drama MP4/HLS streaming:
+# [[r2_buckets]]
+# binding = "DRAMA_VIDEOS"
+# bucket_name = "apex-ai-drama-videos"
