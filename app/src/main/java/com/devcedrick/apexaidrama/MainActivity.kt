@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private var webViewDestroyed = false
 
     companion object {
+        private const val TAG = "APEX_MainActivity"
         private const val START_URL = "file:///android_asset/index.html"
         const val APEX_BANNER_HOME = "ca-app-pub-4497851143738030/3905626309"
         const val APEX_INTERSTITIAL_SWIPE = "ca-app-pub-4497851143738030/2975688016"
