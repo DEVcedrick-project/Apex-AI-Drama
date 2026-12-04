@@ -67,6 +67,7 @@ jobs:
             set -euo pipefail
             APK="app/build/outputs/apk/debug/app-debug.apk"
             test -s "$APK"
+            gradle --no-daemon :app:connectedDebugAndroidTest
             adb install -r "$APK"
             adb logcat -c
             adb shell am start -W -n com.devcedrick.apexaidrama/.MainActivity
