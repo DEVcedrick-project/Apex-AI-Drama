@@ -84,6 +84,7 @@ jobs:
 
             adb wait-for-device
             adb shell getprop sys.boot_completed | grep -q 1
+            ./gradlew --no-daemon --stacktrace --warning-mode all :app:connectedDebugAndroidTest
             adb install -r "$APK"
             adb shell am force-stop "$PACKAGE"
             adb logcat -c
