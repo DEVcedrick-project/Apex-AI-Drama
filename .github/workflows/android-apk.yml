@@ -32,10 +32,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.10.2
+      - name: Set up Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '9.6.0'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -45,13 +45,13 @@ jobs:
       - name: Install required Android SDK packages
         run: |
           set -euo pipefail
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platforms;android-35" "build-tools;36.0.0"
           sdkmanager --list_installed
 
       - name: Generate and verify Gradle wrapper
         run: |
           set -euo pipefail
-          gradle --no-daemon --stacktrace wrapper --gradle-version 8.10.2 --distribution-type bin
+          gradle --no-daemon --stacktrace wrapper --gradle-version 9.6.0 --distribution-type bin
           chmod +x gradlew
           test -s gradle/wrapper/gradle-wrapper.jar
           test -s gradle/wrapper/gradle-wrapper.properties
@@ -145,13 +145,13 @@ jobs:
           sha256sum "$APK" | tee app-debug.sha256
 
       - name: Verify APK signature
-        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk"
+        run: "$ANDROID_HOME/build-tools/36.0.0/apksigner verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk"
 
       - name: Inspect and assert APK metadata
         shell: bash
         run: |
           set -euo pipefail
-          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           APK="app/build/outputs/apk/debug/app-debug.apk"
           "$AAPT" dump badging "$APK" | tee apk-badging.txt
           grep -F "package: name='com.devcedrick.apexaidrama'" apk-badging.txt
