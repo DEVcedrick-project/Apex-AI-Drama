@@ -1,0 +1,83 @@
+name: APEX Android emulator smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "engineering/**"]
+    paths:
+      - "app/**"
+      - "*.gradle.kts"
+      - "gradle/**"
+      - ".github/workflows/apex-emulator-smoke.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "*.gradle.kts"
+      - "gradle/**"
+      - ".github/workflows/apex-emulator-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apex-emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator-smoke:
+    name: Install, launch, and observe app on Android emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android 35 emulator image
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "emulator" "system-images;android-35;google_apis;x86_64"
+          yes | sdkmanager --licenses
+
+      - name: Build and run unit tests
+        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+
+      - name: Boot emulator, install APK, and smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+            test -s "$APK"
+            adb install -r "$APK"
+            adb logcat -c
+            adb shell am start -W -n com.devcedrick.apexaidrama/.MainActivity
+            sleep 20
+            adb shell pidof com.devcedrick.apexaidrama
+            adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | grep "com.devcedrick.apexaidrama"
+            if adb logcat -d -t 5000 | grep -E "FATAL EXCEPTION|Process: com\.devcedrick\.apexaidrama.*(died|crashed)"; then
+              echo "Fatal application crash detected in emulator logcat."
+              exit 1
+            fi
+            adb shell am force-stop com.devcedrick.apexaidrama
+            adb shell am start -W -n com.devcedrick.apexaidrama/.MainActivity
+            sleep 5
+            adb shell pidof com.devcedrick.apexaidrama
