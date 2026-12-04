@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
 
 permissions:
   contents: read
@@ -41,7 +43,16 @@ jobs:
           packages: platform-tools
 
       - name: Install required Android SDK packages
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --list_installed
+
+      - name: Record toolchain versions
+        run: |
+          set -euo pipefail
+          java --version
+          gradle --version
 
       - name: Validate Android project configuration
         shell: bash
@@ -51,9 +62,18 @@ jobs:
           import json
           import pathlib
           import re
+          import xml.etree.ElementTree as ET
 
           gradle_file = pathlib.Path("app/build.gradle.kts").read_text()
-          manifest = pathlib.Path("app/src/main/AndroidManifest.xml").read_text()
+          manifest_path = pathlib.Path("app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text()
+          root = ET.parse(manifest_path).getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          activities = root.findall("application/activity")
+          if not any(a.get(android + "name") == ".MainActivity" and a.get(android + "exported") == "true" for a in activities):
+              raise SystemExit("ERROR: exported .MainActivity launcher activity is missing")
+          if not any(i.find("action[@android:name='android.intent.action.MAIN']", {"android": "http://schemas.android.com/apk/res/android"}) is not None for a in activities for i in a.findall("intent-filter")):
+              raise SystemExit("ERROR: MAIN launcher intent filter is missing")
           app_id_match = re.search(r'applicationId\s*=\s*"([^"]+)"', gradle_file)
           if not app_id_match:
               raise SystemExit("ERROR: applicationId is missing from app/build.gradle.kts")
