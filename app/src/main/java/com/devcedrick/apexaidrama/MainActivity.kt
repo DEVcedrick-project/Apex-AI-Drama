@@ -2,6 +2,7 @@ package com.devcedrick.apexaidrama
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -23,6 +24,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.firebase.installations.FirebaseInstallations
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         MobileAds.initialize(this) {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
+                verifyFirebaseConnectivity()
                 bannerAdView.loadAd(AdRequest.Builder().build())
                 loadInterstitialSwipe()
                 loadInterstitialTransition()
@@ -154,6 +157,17 @@ class MainActivity : AppCompatActivity() {
                 webView.evaluateJavascript("window.$code && window.$code()", null)
             }
         }
+    }
+
+    private fun verifyFirebaseConnectivity() {
+        FirebaseInstallations.getInstance().id
+            .addOnSuccessListener {
+                // Do not log the installation identifier; success proves the SDK reached Firebase.
+                Log.i(TAG, "APEX_FIREBASE_CONNECTIVITY_OK")
+            }
+            .addOnFailureListener { error ->
+                Log.e(TAG, "APEX_FIREBASE_CONNECTIVITY_FAILED: ${error.javaClass.simpleName}", error)
+            }
     }
 
     private fun loadInterstitialSwipe() {
