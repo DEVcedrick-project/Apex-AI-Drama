@@ -105,6 +105,12 @@ jobs:
       - name: Verify Android manifest processing
         run: gradle --no-daemon --stacktrace --warning-mode all :app:processDebugMainManifest
 
+      - name: Resolve Android dependencies and check AAR metadata
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace --warning-mode all :app:dependencies --configuration debugRuntimeClasspath
+          gradle --no-daemon --stacktrace --warning-mode all :app:checkDebugAarMetadata :app:checkDebugDuplicateClasses
+
       - name: Process Android resources
         run: gradle --no-daemon --stacktrace --warning-mode all :app:processDebugResources
 
