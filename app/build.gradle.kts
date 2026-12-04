@@ -8,6 +8,11 @@ android {
     namespace = "com.devcedrick.apexaidrama"
     compileSdk = 35
 
+    buildFeatures {
+        // MainActivity selects Google test ad units using BuildConfig.DEBUG.
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.devcedrick.apexaidrama"
         minSdk = 24
