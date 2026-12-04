@@ -114,7 +114,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showInterstitial(ad: InterstitialAd?, reload: () -> Unit, clear: () -> Unit) {
         runOnUiThread {
-            if (ad == null) { reload(); webView.evaluateJavascript("window.onAdMobCompleted && window.onAdMobCompleted()", null); return@runOnUiThread }
+            if (ad == null) { reload(); webView.evaluateJavascript("window.onAdMobFailed && window.onAdMobFailed()", null); return@runOnUiThread }
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
                     clear(); reload()
