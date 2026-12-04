@@ -54,7 +54,7 @@ jobs:
 
           gradle_file = pathlib.Path("app/build.gradle.kts").read_text()
           manifest = pathlib.Path("app/src/main/AndroidManifest.xml").read_text()
-          app_id_match = re.search(r'applicationId\\s*=\\s*"([^"]+)"', gradle_file)
+          app_id_match = re.search(r'applicationId\s*=\s*"([^"]+)"', gradle_file)
           if not app_id_match:
               raise SystemExit("ERROR: applicationId is missing from app/build.gradle.kts")
           app_id = app_id_match.group(1)
