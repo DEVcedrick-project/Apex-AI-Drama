@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     // Keep the packaged application inside its local asset origin.
-                    return request.url.scheme != "file" && request.url.host == null
+                    return !(request.url.scheme == "file" && request.url.path?.startsWith("/android_asset/") == true)
                 }
             }
             webChromeClient = WebChromeClient()
