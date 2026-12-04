@@ -105,8 +105,14 @@ jobs:
       - name: Verify Android manifest processing
         run: gradle --no-daemon --stacktrace --warning-mode all :app:processDebugMainManifest
 
+      - name: Process Android resources
+        run: gradle --no-daemon --stacktrace --warning-mode all :app:processDebugResources
+
       - name: Compile Kotlin sources
         run: gradle --no-daemon --stacktrace --warning-mode all :app:compileDebugKotlin
+
+      - name: Run unit tests
+        run: gradle --no-daemon --stacktrace --warning-mode all :app:testDebugUnitTest
 
       - name: Run Android lint
         run: gradle --no-daemon --stacktrace --warning-mode all :app:lintDebug
