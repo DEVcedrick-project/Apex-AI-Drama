@@ -135,6 +135,40 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:assembleDebug
 
+      - name: Install, launch, and smoke-test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim
+          script: |
+            set -euo pipefail
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+            PACKAGE="com.devcedrick.apexaidrama"
+            test -s "$APK"
+            adb wait-for-device
+            adb install -r "$APK"
+            adb shell pm path "$PACKAGE"
+            adb logcat -c
+            adb shell am force-stop "$PACKAGE"
+            adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+            for attempt in $(seq 1 30); do
+              if adb shell pidof "$PACKAGE" >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+            adb shell pidof "$PACKAGE"
+            adb shell dumpsys activity activities | grep -F "$PACKAGE"
+            sleep 10
+            if adb logcat -d -t 5000 | grep -E "FATAL EXCEPTION|Process: $PACKAGE,|Fatal signal"; then
+              echo "App crash detected in emulator logcat"
+              exit 1
+            fi
+            adb shell am force-stop "$PACKAGE"
+
       - name: Verify APK exists and is not empty
         shell: bash
         run: |
