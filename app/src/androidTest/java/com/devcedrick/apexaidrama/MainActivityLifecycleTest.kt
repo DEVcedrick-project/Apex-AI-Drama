@@ -44,7 +44,7 @@ class MainActivityLifecycleTest {
                 webView!!.url?.startsWith("file:///android_asset/index.html") == true
             )
             webView.evaluateJavascript(
-                "JSON.stringify({ready:document.readyState,shell:!!document.getElementById('app-shell')})"
+                "({ready:document.readyState,shell:!!document.getElementById('app-shell')})"
             ) {
                 result = it
                 latch.countDown()
