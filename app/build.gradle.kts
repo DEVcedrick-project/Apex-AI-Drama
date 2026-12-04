@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
 }
 
@@ -16,6 +15,11 @@ android {
         versionName = "1.0"
     }
 
+    // BuildConfig.DEBUG is used to select Google test ad units in debug builds.
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
         release { isMinifyEnabled = false }
     }
@@ -23,7 +27,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 dependencies {
