@@ -72,6 +72,7 @@ jobs:
             adb shell am start -W -n com.devcedrick.apexaidrama/.MainActivity
             sleep 20
             adb shell pidof com.devcedrick.apexaidrama
+            adb logcat -d -t 5000 | grep "APEX_FIREBASE_CONNECTIVITY_OK"
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | grep "com.devcedrick.apexaidrama"
             if adb logcat -d -t 5000 | grep -E "FATAL EXCEPTION|Process: com\.devcedrick\.apexaidrama.*(died|crashed)"; then
               echo "Fatal application crash detected in emulator logcat."
