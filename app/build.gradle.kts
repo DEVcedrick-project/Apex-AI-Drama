@@ -9,7 +9,6 @@ android {
     compileSdk = 35
 
     buildFeatures {
-        // MainActivity selects Google test ad units using BuildConfig.DEBUG.
         buildConfig = true
     }
 
@@ -37,4 +36,5 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:23.6.0")
     implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-installations")
 }
