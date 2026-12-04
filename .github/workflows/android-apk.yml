@@ -48,6 +48,15 @@ jobs:
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
           sdkmanager --list_installed
 
+      - name: Generate and verify Gradle wrapper
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace wrapper --gradle-version 8.10.2 --distribution-type bin
+          chmod +x gradlew
+          test -s gradle/wrapper/gradle-wrapper.jar
+          test -s gradle/wrapper/gradle-wrapper.properties
+          ./gradlew --no-daemon --version
+
       - name: Record toolchain versions
         run: |
           set -euo pipefail
@@ -103,28 +112,28 @@ jobs:
           PY
 
       - name: Verify Android manifest processing
-        run: gradle --no-daemon --stacktrace --warning-mode all :app:processDebugMainManifest
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:processDebugMainManifest
 
       - name: Resolve Android dependencies and check AAR metadata
         run: |
           set -euo pipefail
-          gradle --no-daemon --stacktrace --warning-mode all :app:dependencies --configuration debugRuntimeClasspath
-          gradle --no-daemon --stacktrace --warning-mode all :app:checkDebugAarMetadata :app:checkDebugDuplicateClasses
+          ./gradlew --no-daemon --stacktrace --warning-mode all :app:dependencies --configuration debugRuntimeClasspath
+          ./gradlew --no-daemon --stacktrace --warning-mode all :app:checkDebugAarMetadata :app:checkDebugDuplicateClasses
 
       - name: Process Android resources
-        run: gradle --no-daemon --stacktrace --warning-mode all :app:processDebugResources
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:processDebugResources
 
       - name: Compile Kotlin sources
-        run: gradle --no-daemon --stacktrace --warning-mode all :app:compileDebugKotlin
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:compileDebugKotlin
 
       - name: Run unit tests
-        run: gradle --no-daemon --stacktrace --warning-mode all :app:testDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:testDebugUnitTest
 
       - name: Run Android lint
-        run: gradle --no-daemon --stacktrace --warning-mode all :app:lintDebug
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:lintDebug
 
       - name: Assemble debug APK
-        run: gradle --no-daemon --stacktrace --warning-mode all :app:assembleDebug
+        run: ./gradlew --no-daemon --stacktrace --warning-mode all :app:assembleDebug
 
       - name: Verify APK exists and is not empty
         shell: bash
@@ -158,6 +167,19 @@ jobs:
             apk-badging.txt
             app-debug.sha256
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload generated Gradle wrapper
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: apex-ai-drama-gradle-wrapper
+          path: |
+            gradlew
+            gradlew.bat
+            gradle/wrapper/gradle-wrapper.jar
+            gradle/wrapper/gradle-wrapper.properties
+          if-no-files-found: ignore
           retention-days: 14
 
       - name: Upload build and lint reports
